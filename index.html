@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简约黑色多功能网站</title>
+    <style>
+        /* 全局样式 - 黑色背景核心 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+            color: #f5f5f5; /* 浅灰色文字，适配黑色背景 */
+        }
+
+        body {
+            background-color: #000; /* 纯黑背景 */
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* 页面标题 */
+        .site-title {
+            text-align: center;
+            margin: 20px 0 30px;
+            font-size: 28px;
+            font-weight: 500;
+            letter-spacing: 2px;
+            color: #fff;
+        }
+
+        /* 主容器 - 响应式网格布局 */
+        .main-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* 各模块通用样式 */
+        .module {
+            background-color: #121212; /* 深灰子容器，分层设计 */
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 0 15px rgba(255,255,255,0.05);
+        }
+
+        .module-title {
+            font-size: 20px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #333;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .module-title i {
+            color: #4fc3f7; /* 浅蓝图标色，点缀黑色主题 */
+        }
+
+        /* 上传按钮通用样式 */
+        .upload-btn {
+            display: inline-block;
+            background-color: #1e88e5;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-bottom: 15px;
+            transition: background-color 0.3s;
+        }
+
+        .upload-btn:hover {
+            background-color: #0d6efd;
+        }
+
+        /* 内容容器 - 滚动条美化 */
+        .content-box {
+            width: 100%;
+            min-height: 200px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 10px;
+            border: 1px solid #222;
+            border-radius: 4px;
+            background-color: #1a1a1a;
+        }
+
+        /* 滚动条样式 - 适配黑色背景 */
+        .content-box::-webkit-scrollbar {
+            width: 6px;
+        }
+        .content-box::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+        .content-box::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 3px;
+        }
+        .content-box::-webkit-scrollbar-thumb:hover {
+            background: #666;
+        }
+
+        /* 照片模块 */
+        .photo-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .photo-item {
+            width: calc(33.333% - 7px);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+            aspect-ratio: 1/1;
+            border: 1px solid #333;
+        }
+        .photo-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .photo-item .del-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background-color: rgba(255,0,0,0.7);
+            border: none;
+            color: #fff;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .photo-item:hover .del-btn {
+            opacity: 1;
+        }
+
+        /* 视频模块 */
+        .video-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .video-item {
+            width: 100%;
+            border-radius: 4px;
+            overflow: hidden;
+            border: 1px solid #333;
+        }
+        .video-item video {
+            width: 100%;
+            height: auto;
+            background-color: #000;
+        }
+        .video-item .video-del {
+            width: 100%;
+            background-color: #dc3545;
+            border: none;
+            padding: 5px 0;
+            cursor: pointer;
+            margin-top: 5px;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+        .video-item .video-del:hover {
+            background-color: #bb2d3b;
+        }
+
+        /* 文件模块 */
+        .file-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 10px;
+            background-color: #222;
+            border-radius: 4px;
+            border-left: 3px solid #4fc3f7;
+        }
+        .file-info {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .file-name {
+            font-size: 14px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 150px;
+        }
+        .file-meta {
+            font-size: 12px;
+            color: #999;
+        }
+        .file-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .file-btn {
+            padding: 4px 8px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background-color 0.3s;
+        }
+        .download-btn {
+            background-color: #28a745;
+        }
+        .download-btn:hover {
+            background-color: #218838;
+        }
+        .rename-btn {
+            background-color: #ffc107;
+            color: #000;
+        }
+        .rename-btn:hover {
+            background-color: #e0a800;
+        }
+        .file-del-btn {
+            background-color: #dc3545;
+        }
+        .file-del-btn:hover {
+            background-color: #bb2d3b;
+        }
+
+        /* 日历模块 */
+        .calendar {
+            width: 100%;
+        }
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .calendar-btn {
+            background-color: #1e88e5;
+            border: none;
+            color: #fff;
+            width: 30px;
+            height: 30px;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s;
+        }
+        .calendar-btn:hover {
+            background-color: #0d6efd;
+        }
+        .calendar-month {
+            font-size: 16px;
+            font-weight: 500;
+        }
+        .calendar-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+        }
+        .calendar-table th,
+        .calendar-table td {
+            padding: 10px;
+            border: 1px solid #333;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .calendar-table th {
+            background-color: #1e88e5;
+            color: #fff;
+        }
+        .calendar-table td {
+            background-color: #1a1a1a;
+        }
+        .calendar-table td:hover {
+            background-color: #222;
+        }
+        .calendar-table td.today {
+            background-color: #28a745;
+            color: #fff;
+        }
+        .calendar-table td.selected {
+            background-color: #0d6efd;
+            color: #fff;
+        }
+        .calendar-table td.other-month {
+            color: #666;
+            cursor: default;
+        }
+        .calendar-table td.other-month:hover {
+            background-color: #1a1a1a;
+        }
+
+        /* 隐藏文件输入框 */
+        input[type="file"] {
+            display: none;
+        }
+
+        /* 媒体查询 - 手机端适配 */
+        @media (max-width: 768px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+            .photo-item {
+                width: calc(50% - 5px);
+            }
+            .file-name {
+                max-width: 100px;
+            }
+        }
+    </style>
+    <!-- 引入图标库（无需额外下载，直接使用） -->
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <h1 class="site-title">简约黑色多功能存储站</h1>
+
+    <div class="main-container">
+        <!-- 照片模块 -->
+        <div class="module">
+            <h2 class="module-title"><i class="fas fa-images"></i> 照片存储</h2>
+            <label for="photo-upload" class="upload-btn">
+                <i class="fas fa-upload"></i> 上传照片
+            </label>
+            <input type="file" id="photo-upload" accept="image/*" multiple>
+            <div class="content-box photo-list" id="photo-list"></div>
+        </div>
+
+        <!-- 视频模块 -->
+        <div class="module">
+            <h2 class="module-title"><i class="fas fa-video"></i> 视频存储</h2>
+            <label for="video-upload" class="upload-btn">
+                <i class="fas fa-upload"></i> 上传视频
+            </label>
+            <input type="file" id="video-upload" accept="video/*">
+            <div class="content-box video-list" id="video-list"></div>
+        </div>
+
+        <!-- 文件模块 -->
+        <div class="module">
+            <h2 class="module-title"><i class="fas fa-file"></i> 文件存储</h2>
+            <label for="file-upload" class="upload-btn">
+                <i class="fas fa-upload"></i> 上传文件
+            </label>
+            <input type="file" id="file-upload" multiple>
+            <div class="content-box file-list" id="file-list"></div>
+        </div>
+
+        <!-- 日历模块 -->
+        <div class="module">
+            <h2 class="module-title"><i class="fas fa-calendar"></i> 日历</h2>
+            <div class="content-box calendar" id="calendar">
+                <div class="calendar-header">
+                    <button class="calendar-btn" id="prev-month"><i class="fas fa-chevron-left"></i></button>
+                    <div class="calendar-month" id="current-month"></div>
+                    <button class="calendar-btn" id="next-month"><i class="fas fa-chevron-right"></i></button>
+                </div>
+                <table class="calendar-table" id="calendar-table"></table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量 - 日历相关
+        let currentDate = new Date();
+        let selectedDate = null;
+
+        // ---------------------- 本地存储工具函数 ----------------------
+        // 保存数据到localStorage
+        function saveToLocal(key, data) {
+            localStorage.setItem(key, JSON.stringify(data));
+        }
+        // 从localStorage获取数据
+        function getFromLocal(key) {
+            const data = localStorage.getItem(key);
+            return data ? JSON.parse(data) : [];
+        }
+
+        // ---------------------- 照片模块功能 ----------------------
+        const photoUpload = document.getElementById('photo-upload');
+        const photoList = document.getElementById('photo-list');
+        let photos = getFromLocal('photos');
+
+        // 渲染照片列表
+        function renderPhotos() {
+            photoList.innerHTML = '';
+            photos.forEach((photo, index) => {
+                const photoItem = document.createElement('div');
+                photoItem.className = 'photo-item';
+                photoItem.innerHTML = `
+                    <img src="${photo}" alt="照片${index+1}">
+                    <button class="del-btn" data-index="${index}">×</button>
+                `;
+                photoList.appendChild(photoItem);
+            });
+            // 绑定删除事件
+            document.querySelectorAll('.photo-item .del-btn').forEach(btn => {
+                btn.onclick = (e) => {
+                    const index = e.target.dataset.index;
+                    photos.splice(index, 1);
+                    saveToLocal('photos', photos);
+                    renderPhotos();
+                };
+            });
+        }
+
+        // 照片上传
+        photoUpload.onchange = function(e) {
+            const files = e.target.files;
+            if (files.length === 0) return;
+            Array.from(files).forEach(file => {
+                if (!file.type.startsWith('image/')) {
+                    alert('请选择图片文件！');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    photos.push(event.target.result);
+                    saveToLocal('photos', photos);
+                    renderPhotos();
+                };
+                reader.readAsDataURL(file);
+            });
+            // 清空文件选择框，允许重复选择同一文件
+            photoUpload.value = '';
+        };
+
+        // 初始化渲染照片
+        renderPhotos();
+
+        // ---------------------- 视频模块功能 ----------------------
+        const videoUpload = document.getElementById('video-upload');
+        const videoList = document.getElementById('video-list');
+        let videos = getFromLocal('videos');
+
+        // 渲染视频列表
+        function renderVideos() {
+            videoList.innerHTML = '';
+            videos.forEach((video, index) => {
+                const videoItem = document.createElement('div');
+                videoItem.className = 'video-item';
+                videoItem.innerHTML = `
+                    <video controls src="${video}" poster="">
+                        您的浏览器不支持视频播放
+                    </video>
+                    <button class="video-del" data-index="${index}">删除该视频</button>
+                `;
+                videoList.appendChild(videoItem);
+            });
+            // 绑定删除事件
+            document.querySelectorAll('.video-del').forEach(btn => {
+                btn.onclick = (e) => {
+                    const index = e.target.dataset.index;
+                    videos.splice(index, 1);
+                    saveToLocal('videos', videos);
+                    renderVideos();
+                };
+            });
+        }
+
+        // 视频上传
+        videoUpload.onchange = function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            if (!file.type.startsWith('video/')) {
+                alert('请选择视频文件！');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                videos.push(event.target.result);
+                saveToLocal('videos', videos);
+                renderVideos();
+            };
+            reader.readAsDataURL(file);
+            // 清空文件选择框
+            videoUpload.value = '';
+        };
+
+        // 初始化渲染视频
+        renderVideos();
+
+        // ---------------------- 文件模块功能 ----------------------
+        const fileUpload = document.getElementById('file-upload');
+        const fileList = document.getElementById('file-list');
+        let files = getFromLocal('files');
+
+        // 格式化文件大小
+        function formatFileSize(size) {
+            if (size < 1024) return size + ' B';
+            else if (size < 1024 * 1024) return (size / 1024).toFixed(2) + ' KB';
+            else return (size / (1024 * 1024)).toFixed(2) + ' MB';
+        }
+
+        // 渲染文件列表
+        function renderFiles() {
+            fileList.innerHTML = '';
+            files.forEach((file, index) => {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+                fileItem.innerHTML = `
+                    <div class="file-info">
+                        <div class="file-name">${file.name}</div>
+                        <div class="file-meta">${formatFileSize(file.size)} | ${file.type || '未知类型'}</div>
+                    </div>
+                    <div class="file-actions">
+                        <button class="file-btn download-btn" data-index="${index}">下载</button>
+                        <button class="file-btn rename-btn" data-index="${index}">重命名</button>
+                        <button class="file-btn file-del-btn" data-index="${index}">删除</button>
+                    </div>
+                `;
+                fileList.appendChild(fileItem);
+            });
+            // 绑定文件操作事件
+            bindFileActions();
+        }
+
+        // 绑定文件下载、重命名、删除事件
+        function bindFileActions() {
+            // 下载
+            document.querySelectorAll('.download-btn').forEach(btn => {
+                btn.onclick = (e) => {
+                    const index = e.target.dataset.index;
+                    const file = files[index];
+                    const a = document.createElement('a');
+                    a.href = file.blob;
+                    a.download = file.name;
+                    a.click();
+                };
+            });
+            // 重命名
+            document.querySelectorAll('.rename-btn').forEach(btn => {
+                btn.onclick = (e) => {
+                    const index = e.target.dataset.index;
+                    const oldName = files[index].name;
+                    const newName = prompt('请输入新文件名', oldName);
+                    if (newName && newName !== oldName) {
+                        files[index].name = newName;
+                        saveToLocal('files', files);
+                        renderFiles();
+                    }
+                };
+            });
+            // 删除
+            document.querySelectorAll('.file-del-btn').forEach(btn => {
+                btn.onclick = (e) => {
+                    const index = e.target.dataset.index;
+                    if (confirm('确定要删除该文件吗？')) {
+                        files.splice(index, 1);
+                        saveToLocal('files', files);
+                        renderFiles();
+                    }
+                };
+            });
+        }
+
+        // 文件上传
+        fileUpload.onchange = function(e) {
+            const fileItems = e.target.files;
+            if (fileItems.length === 0) return;
+            Array.from(fileItems).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    files.push({
+                        name: file.name,
+                        size: file.size,
+                        type: file.type,
+                        blob: event.target.result
+                    });
+                    saveToLocal('files', files);
+                    renderFiles();
+                };
+                reader.readAsDataURL(file);
+            });
+            // 清空文件选择框
+            fileUpload.value = '';
+        };
+
+        // 初始化渲染文件
+        renderFiles();
+
+        // ---------------------- 日历模块功能 ----------------------
+        const prevMonthBtn = document.getElementById('prev-month');
+        const nextMonthBtn = document.getElementById('next-month');
+        const currentMonthEl = document.getElementById('current-month');
+        const calendarTable = document.getElementById('calendar-table');
+
+        // 渲染日历
+        function renderCalendar(year, month) {
+            // 设置当前月份显示
+            const monthNames = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
+            currentMonthEl.innerText = `${year}年${monthNames[month]}`;
+
+            // 获取当月第一天是星期几（0=周日，6=周六）
+            const firstDay = new Date(year, month, 1).getDay();
+            // 获取当月的天数
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            // 获取上月的最后几天
+            const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+            let calendarHtml = '<tr><th>日</th><th>一</th><th>二</th><th>三</th><th>四</th><th>五</th><th>六</th></tr><tr>';
+            let dayCount = 1;
+            let nextMonthDay = 1;
+
+            // 添加上月的最后几天
+            for (let i = 0; i < firstDay; i++) {
+                const prevDay = daysInPrevMonth - firstDay + 1 + i;
+                calendarHtml += `<td class="other-month">${prevDay}</td>`;
+            }
+
+            // 添加当月的天数
+            for (let i = firstDay; i < 42; i++) {
+                if (dayCount <= daysInMonth) {
+                    const isToday = year === new Date().getFullYear() && month === new Date().getMonth() && dayCount === new Date().getDate();
+                    const isSelected = selectedDate && year === selectedDate.getFullYear() && month === selectedDate.getMonth() && dayCount === selectedDate.getDate();
+                    let className = '';
+                    if (isToday) className += 'today ';
+                    if (isSelected) className += 'selected ';
+                    calendarHtml += `<td class="${className.trim()}" data-date="${year}-${month+1}-${dayCount}">${dayCount}</td>`;
+                    dayCount++;
+                } else {
+                    // 添加下月的第一天
+                    calendarHtml += `<td class="other-month">${nextMonthDay}</td>`;
+                    nextMonthDay++;
+                }
+                // 每周换行
+                if ((i + 1) % 7 === 0 && i !== 41) {
+                    calendarHtml += '</tr><tr>';
+                }
+            }
+            calendarHtml += '</tr>';
+            calendarTable.innerHTML = calendarHtml;
+
+            // 绑定日期点击事件
+            document.querySelectorAll('.calendar-table td:not(.other-month)').forEach(td => {
+                td.onclick = function() {
+                    // 移除之前的选中状态
+                    document.querySelectorAll('.calendar-table td.selected').forEach(t => t.classList.remove('selected'));
+                    // 添加新的选中状态
+                    this.classList.add('selected');
+                    // 保存选中的日期
+                    const dateStr = this.dataset.date;
+                    const [y, m, d] = dateStr.split('-');
+                    selectedDate = new Date(y, m - 1, d);
+                };
+            });
+        }
+
+        // 上一月
+        prevMonthBtn.onclick = function() {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            renderCalendar(currentDate.getFullYear(), currentDate.getMonth());
+        };
+
+        // 下一月
+        nextMonthBtn.onclick = function() {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            renderCalendar(currentDate.getFullYear(), currentDate.getMonth());
+        };
+
+        // 初始化渲染日历
+        renderCalendar(currentDate.getFullYear(), currentDate.getMonth());
+    </script>
+</body>
+</html>
